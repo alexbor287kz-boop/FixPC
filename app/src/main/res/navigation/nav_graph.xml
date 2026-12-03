@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.fixpc.ui.HomeFragment"
+        android:label="FixPC"
+        tools:layout="@layout/fragment_home">
+        <action
+            android:id="@+id/action_homeFragment_to_categoryDetailFragment"
+            app:destination="@id/categoryDetailFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_aiAssistantFragment"
+            app:destination="@id/aiAssistantFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_historyFragment"
+            app:destination="@id/historyFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/categoryDetailFragment"
+        android:name="com.example.fixpc.ui.CategoryDetailFragment"
+        android:label="Категория"
+        tools:layout="@layout/fragment_category_detail">
+        <argument
+            android:name="categoryId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_categoryDetailFragment_to_diagnosisFragment"
+            app:destination="@id/diagnosisFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/diagnosisFragment"
+        android:name="com.example.fixpc.ui.DiagnosisFragment"
+        android:label="Диагностика"
+        tools:layout="@layout/fragment_diagnosis">
+        <argument
+            android:name="problemId"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/aiAssistantFragment"
+        android:name="com.example.fixpc.ui.AIAssistantFragment"
+        android:label="ИИ Ассистент"
+        tools:layout="@layout/fragment_ai_assistant" />
+
+    <fragment
+        android:id="@+id/historyFragment"
+        android:name="com.example.fixpc.ui.HistoryFragment"
+        android:label="История"
+        tools:layout="@layout/fragment_history" />
+
+</navigation>
