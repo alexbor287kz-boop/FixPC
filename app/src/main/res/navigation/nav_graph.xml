@@ -14,12 +14,33 @@
             android:id="@+id/action_homeFragment_to_categoryDetailFragment"
             app:destination="@id/categoryDetailFragment" />
         <action
+            android:id="@+id/action_homeFragment_to_problemDetailsFragment"
+            app:destination="@id/problemDetailsFragment" />
+        <action
             android:id="@+id/action_homeFragment_to_aiAssistantFragment"
             app:destination="@id/aiAssistantFragment" />
         <action
             android:id="@+id/action_homeFragment_to_historyFragment"
             app:destination="@id/historyFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_computerProfileFragment"
+            app:destination="@id/computerProfileFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_favoritesFragment"
+            app:destination="@id/favoritesFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/computerProfileFragment"
+        android:name="com.example.fixpc.ui.ComputerProfileFragment"
+        android:label="Мой компьютер"
+        tools:layout="@layout/fragment_computer_profile" />
+
+    <fragment
+        android:id="@+id/favoritesFragment"
+        android:name="com.example.fixpc.ui.FavoritesFragment"
+        android:label="Избранные решения"
+        tools:layout="@layout/fragment_favorites" />
 
     <fragment
         android:id="@+id/categoryDetailFragment"
@@ -30,7 +51,23 @@
             android:name="categoryId"
             app:argType="string" />
         <action
+            android:id="@+id/action_categoryDetailFragment_to_problemDetailsFragment"
+            app:destination="@id/problemDetailsFragment" />
+        <action
             android:id="@+id/action_categoryDetailFragment_to_diagnosisFragment"
+            app:destination="@id/diagnosisFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/problemDetailsFragment"
+        android:name="com.example.fixpc.ui.ProblemDetailsFragment"
+        android:label="Детали проблемы"
+        tools:layout="@layout/fragment_problem_details">
+        <argument
+            android:name="problemId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_problemDetailsFragment_to_diagnosisFragment"
             app:destination="@id/diagnosisFragment" />
     </fragment>
 

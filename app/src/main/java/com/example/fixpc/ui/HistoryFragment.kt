@@ -22,11 +22,25 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+import android.widget.ImageButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+
+import android.widget.Button
+import com.google.android.material.button.MaterialButtonToggleGroup
+
+import androidx.navigation.fragment.findNavController
+
 class HistoryFragment : Fragment() {
 
     private val viewModel: FixPcViewModel by viewModels {
         val app = requireActivity().application as FixPcApplication
-        FixPcViewModelFactory(app.knowledgeRepository, app.historyRepository, app.aiRepository)
+        FixPcViewModelFactory(
+            app.knowledgeRepository,
+            app.historyRepository,
+            app.aiRepository,
+            app.computerProfileRepository,
+            app.favoritesRepository
+        )
     }
 
     override fun onCreateView(
@@ -39,23 +53,73 @@ class HistoryFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         
+        val btnBack = view.findViewById<ImageButton>(R.id.btn_back)
         val rvHistory = view.findViewById<RecyclerView>(R.id.rv_history)
-        val adapter = HistoryAdapter()
+        val tvEmptyHistory = view.findViewById<TextView>(R.id.tv_empty_history)
+        val btnClearAll = view.findViewById<Button>(R.id.btn_clear_all)
+
+        btnBack.setOnClickListener {
+            findNavController().navigateUp()
+        }
+
+        val adapter = HistoryAdapter(
+            onItemClick = { session ->
+                val details = StringBuilder()
+                session.userDescription?.let { details.append("Описание: $it\n\n") }
+                details.append("Результат: ${session.result}\n")
+                if (session.recommendations.isNotEmpty()) {
+                    details.append("\nРекомендации:\n• ").append(session.recommendations.joinToString("\n• "))
+                }
+                
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(session.problemTitle)
+                    .setMessage(details.toString())
+                    .setPositiveButton("Закрыть", null)
+                    .show()
+            },
+            onDeleteClick = { session ->
+                viewModel.deleteSession(session.id)
+            }
+        )
         rvHistory.layoutManager = LinearLayoutManager(requireContext())
         rvHistory.adapter = adapter
+
+        btnClearAll.setOnClickListener {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Очистка истории категорий")
+                .setMessage("Вы действительно хотите очистить историю мастер-диагностики?")
+                .setPositiveButton("Очистить") { _, _ ->
+                    // Clear category sessions
+                    viewModel.history.value.filter { it.problemId != null }.forEach { session ->
+                        viewModel.deleteSession(session.id)
+                    }
+                }
+                .setNegativeButton("Отмена", null)
+                .show()
+        }
         
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.history.collect { sessions ->
-                    adapter.submitList(sessions)
+                    val categorySessions = sessions.filter { it.problemId != null }
+                    if (categorySessions.isEmpty()) {
+                        tvEmptyHistory.visibility = View.VISIBLE
+                        rvHistory.visibility = View.GONE
+                    } else {
+                        tvEmptyHistory.visibility = View.GONE
+                        rvHistory.visibility = View.VISIBLE
+                        adapter.submitList(categorySessions)
+                    }
                 }
             }
         }
     }
 }
 
-class HistoryAdapter :
-    ListAdapter<DiagnosisSession, HistoryAdapter.ViewHolder>(
+class HistoryAdapter(
+    private val onItemClick: (DiagnosisSession) -> Unit,
+    private val onDeleteClick: (DiagnosisSession) -> Unit
+) : ListAdapter<DiagnosisSession, HistoryAdapter.ViewHolder>(
         object : DiffUtil.ItemCallback<DiagnosisSession>() {
             override fun areItemsTheSame(oldItem: DiagnosisSession, newItem: DiagnosisSession) = oldItem.id == newItem.id
             override fun areContentsTheSame(oldItem: DiagnosisSession, newItem: DiagnosisSession) = oldItem == newItem
@@ -68,6 +132,7 @@ class HistoryAdapter :
         val problem: TextView = view.findViewById(R.id.tv_history_problem)
         val date: TextView = view.findViewById(R.id.tv_history_date)
         val result: TextView = view.findViewById(R.id.tv_history_result)
+        val btnDelete: ImageButton = view.findViewById(R.id.btn_delete)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -80,5 +145,8 @@ class HistoryAdapter :
         holder.problem.text = item.problemTitle
         holder.date.text = dateFormat.format(Date(item.createdAt))
         holder.result.text = item.result
+        
+        holder.itemView.setOnClickListener { onItemClick(item) }
+        holder.btnDelete.setOnClickListener { onDeleteClick(item) }
     }
 }

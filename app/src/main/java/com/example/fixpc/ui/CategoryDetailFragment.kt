@@ -17,13 +17,21 @@ import com.example.fixpc.FixPcApplication
 import com.example.fixpc.R
 import com.example.fixpc.model.Problem
 
+import android.widget.ImageButton
+
 class CategoryDetailFragment : Fragment() {
 
     private val args: CategoryDetailFragmentArgs by navArgs()
 
     private val viewModel: FixPcViewModel by viewModels {
         val app = requireActivity().application as FixPcApplication
-        FixPcViewModelFactory(app.knowledgeRepository, app.historyRepository, app.aiRepository)
+        FixPcViewModelFactory(
+            app.knowledgeRepository,
+            app.historyRepository,
+            app.aiRepository,
+            app.computerProfileRepository,
+            app.favoritesRepository
+        )
     }
 
     override fun onCreateView(
@@ -36,17 +44,34 @@ class CategoryDetailFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val btnBack = view.findViewById<ImageButton>(R.id.btn_back)
+        val tvTitle = view.findViewById<TextView>(R.id.tv_category_title)
+        val tvEmpty = view.findViewById<TextView>(R.id.tv_empty)
         val rvProblems = view.findViewById<RecyclerView>(R.id.rv_problems)
+
+        btnBack.setOnClickListener {
+            findNavController().navigateUp()
+        }
+
+        val category = viewModel.categories.value.find { it.id == args.categoryId }
+        tvTitle.text = category?.name ?: "Проблемы"
+
         val adapter = ProblemAdapter { problem ->
-            val action = CategoryDetailFragmentDirections.actionCategoryDetailFragmentToDiagnosisFragment(problem.id)
+            val action = CategoryDetailFragmentDirections.actionCategoryDetailFragmentToProblemDetailsFragment(problem.id)
             findNavController().navigate(action)
         }
         rvProblems.layoutManager = LinearLayoutManager(requireContext())
         rvProblems.adapter = adapter
         
-        // Find problems directly
         val problems = viewModel.getProblemsForCategory(args.categoryId)
-        adapter.submitList(problems)
+        if (problems.isEmpty()) {
+            tvEmpty.visibility = View.VISIBLE
+            rvProblems.visibility = View.GONE
+        } else {
+            tvEmpty.visibility = View.GONE
+            rvProblems.visibility = View.VISIBLE
+            adapter.submitList(problems)
+        }
     }
 }
 
@@ -61,6 +86,7 @@ class ProblemAdapter(private val onClick: (Problem) -> Unit) :
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.tv_problem_title)
         val desc: TextView = view.findViewById(R.id.tv_problem_desc)
+        val difficulty: TextView = view.findViewById(R.id.tv_problem_difficulty)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -72,6 +98,15 @@ class ProblemAdapter(private val onClick: (Problem) -> Unit) :
         val item = getItem(position)
         holder.title.text = item.title
         holder.desc.text = item.description
+        holder.difficulty.text = item.difficulty
+        
+        val colorRes = when (item.difficulty.lowercase()) {
+            "легкая", "легко" -> R.color.difficulty_easy
+            "средняя", "средне" -> R.color.difficulty_medium
+            else -> R.color.difficulty_high
+        }
+        holder.difficulty.setTextColor(holder.itemView.context.getColor(colorRes))
+        
         holder.itemView.setOnClickListener { onClick(item) }
     }
 }

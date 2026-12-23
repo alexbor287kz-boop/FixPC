@@ -1,13 +1,12 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.androidx.navigation.safeargs)
 }
 
 android {
     namespace = "com.example.fixpc"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.example.fixpc"
@@ -39,10 +38,14 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
     
+
+    // Google Gemini AI SDK
+    implementation(libs.google.ai.generativeai)
+
     // Room
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
-    annotationProcessor(libs.androidx.room.compiler)
+    ksp(libs.androidx.room.compiler)
     
     // Navigation
     implementation(libs.androidx.navigation.fragment.ktx)

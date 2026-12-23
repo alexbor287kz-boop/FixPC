@@ -21,4 +21,8 @@ class HistoryRepository(private val dao: DiagnosisSessionDao) {
     suspend fun deleteSession(sessionId: String) {
         dao.deleteSession(sessionId)
     }
+
+    suspend fun clearAll() {
+        dao.deleteAllSessions()
+    }
 }

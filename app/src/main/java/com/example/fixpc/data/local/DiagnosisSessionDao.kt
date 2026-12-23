@@ -17,4 +17,7 @@ interface DiagnosisSessionDao {
 
     @Query("DELETE FROM diagnosis_sessions WHERE id = :sessionId")
     suspend fun deleteSession(sessionId: String)
+
+    @Query("DELETE FROM diagnosis_sessions")
+    suspend fun deleteAllSessions()
 }
